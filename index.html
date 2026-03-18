@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Matrizes Completa</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #1e1e2f;
+  color: white;
+}
+
+input {
+  width: 50px;
+  height: 30px;
+  text-align: center;
+  margin: 2px;
+}
+
+button {
+  margin: 5px;
+  padding: 10px;
+  border: none;
+  background: #00c3ff;
+  color: black;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🧮 Calculadora de Matrizes Completa</h1>
+
+<label>Tamanho:</label>
+<select id="tamanho" onchange="criarMatrizes()">
+  <option value="2">2x2</option>
+  <option value="3">3x3</option>
+</select>
+
+<div class="container">
+  <div>
+    <h3>Matriz A</h3>
+    <div id="matrizA"></div>
+  </div>
+
+  <div>
+    <h3>Matriz B</h3>
+    <div id="matrizB"></div>
+  </div>
+</div>
+
+<br>
+
+<button onclick="somar()">Soma</button>
+<button onclick="subtrair()">Subtração</button>
+<button onclick="multiplicar()">Multiplicação</button>
+<button onclick="transposta()">Transposta A</button>
+<button onclick="determinante()">Determinante A</button>
+<button onclick="inversa()">Inversa A</button>
+<button onclick="escalar()">Escalar A</button>
+<button onclick="limpar()">Limpar</button>
+
+<h2>Resultado:</h2>
+<div id="resultado"></div>
+
+<script>
+function criarMatrizes() {
+  let n = document.getElementById("tamanho").value;
+  let A = document.getElementById("matrizA");
+  let B = document.getElementById("matrizB");
+
+  A.innerHTML = "";
+  B.innerHTML = "";
+
+  for (let i = 0; i < n; i++) {
+    let linhaA = document.createElement("div");
+    let linhaB = document.createElement("div");
+
+    for (let j = 0; j < n; j++) {
+      linhaA.innerHTML += `<input type="number">`;
+      linhaB.innerHTML += `<input type="number">`;
+    }
+
+    A.appendChild(linhaA);
+    B.appendChild(linhaB);
+  }
+}
+
+function getMatriz(id) {
+  let linhas = document.getElementById(id).children;
+  let matriz = [];
+
+  for (let i = 0; i < linhas.length; i++) {
+    let inputs = linhas[i].children;
+    let linha = [];
+
+    for (let j = 0; j < inputs.length; j++) {
+      linha.push(Number(inputs[j].value) || 0);
+    }
+
+    matriz.push(linha);
+  }
+
+  return matriz;
+}
+
+function mostrar(m) {
+  let html = "<table style='margin:auto'>";
+  m.forEach(l => {
+    html += "<tr>";
+    l.forEach(v => html += `<td><input value="${v}" disabled></td>`);
+    html += "</tr>";
+  });
+  html += "</table>";
+  document.getElementById("resultado").innerHTML = html;
+}
+
+function somar() {
+  let A = getMatriz("matrizA");
+  let B = getMatriz("matrizB");
+  let n = A.length;
+  let R = [];
+
+  for (let i=0;i<n;i++){
+    R[i]=[];
+    for (let j=0;j<n;j++){
+      R[i][j]=A[i][j]+B[i][j];
+    }
+  }
+  mostrar(R);
+}
+
+function subtrair() {
+  let A = getMatriz("matrizA");
+  let B = getMatriz("matrizB");
+  let n = A.length;
+  let R = [];
+
+  for (let i=0;i<n;i++){
+    R[i]=[];
+    for (let j=0;j<n;j++){
+      R[i][j]=A[i][j]-B[i][j];
+    }
+  }
+  mostrar(R);
+}
+
+function multiplicar() {
+  let A = getMatriz("matrizA");
+  let B = getMatriz("matrizB");
+  let n = A.length;
+  let R = [];
+
+  for (let i=0;i<n;i++){
+    R[i]=[];
+    for (let j=0;j<n;j++){
+      R[i][j]=0;
+      for (let k=0;k<n;k++){
+        R[i][j]+=A[i][k]*B[k][j];
+      }
+    }
+  }
+  mostrar(R);
+}
+
+function transposta() {
+  let A = getMatriz("matrizA");
+  let n = A.length;
+  let R = [];
+
+  for (let i=0;i<n;i++){
+    R[i]=[];
+    for (let j=0;j<n;j++){
+      R[i][j]=A[j][i];
+    }
+  }
+  mostrar(R);
+}
+
+function determinante() {
+  let A = getMatriz("matrizA");
+
+  if (A.length==2){
+    let d=A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    document.getElementById("resultado").innerHTML="Det: "+d;
+  } else {
+    let d =
+      A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-
+      A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+
+      A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);
+
+    document.getElementById("resultado").innerHTML="Det: "+d;
+  }
+}
+
+function inversa() {
+  let A = getMatriz("matrizA");
+
+  if (A.length==2){
+    let det = A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    if (det==0) return alert("Sem inversa");
+
+    let R = [
+      [ A[1][1]/det, -A[0][1]/det ],
+      [ -A[1][0]/det, A[0][0]/det ]
+    ];
+    mostrar(R);
+  } else {
+    alert("Inversa 3x3 não implementada completa (nível avançado)");
+  }
+}
+
+function escalar() {
+  let A = getMatriz("matrizA");
+  let k = prompt("Digite o valor escalar:");
+  let n = A.length;
+  let R = [];
+
+  for (let i=0;i<n;i++){
+    R[i]=[];
+    for (let j=0;j<n;j++){
+      R[i][j]=A[i][j]*k;
+    }
+  }
+  mostrar(R);
+}
+
+function limpar() {
+  criarMatrizes();
+  document.getElementById("resultado").innerHTML="";
+}
+
+criarMatrizes();
+</script>
+
+</body>
+</html>
